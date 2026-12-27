@@ -34,6 +34,8 @@ Published files are application-owned copies. Inspect local modifications before
 
 Use `caption`, `className`, `toolbar`, `renderCell`, `renderIcon`, `onCustomAction`, `onActionSuccess`, `onExportSuccess` and `onError` on `Table`. Set `propName` to the actual Inertia prop key when it is not `table`. Import `TablePage` for a page shell with `title`, `description` and a `headerActions` slot.
 
+Pass optional `translations` to `Table` or `TablePage` for search, result counts, the default empty-state title, pagination and related accessible names. Import `TableTranslations` from the published entry point. Keep locale selection and pluralization in the application. Missing entries use English defaults. See the consumer React guide for keys and formatter arguments, and `upgrading.md` for merging updates into customized published files.
+
 Bulk actions use the header Actions menu and require eligible selected rows. Row actions use the Actions column. For outlined icon buttons, configure `icon()`, `hideLabel()`, `variant('outline')`, and `variantColor()` in PHP and map the icon name with `renderIcon`. Menus keep visible labels; missing icons fall back to text.
 
 Return `undefined` from `renderCell` for the built-in cell and `null` for empty content; custom cells own link markup. `renderIcon` maps server icon names into the app's icon system. Use existing app components for formats or widgets the built-in renderer does not implement. Keep table semantics, labels and keyboard focus behavior when customizing.

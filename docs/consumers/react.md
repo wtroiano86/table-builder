@@ -73,6 +73,49 @@ Styles use `tb-*` classes and `--tb-*` CSS variables. The system color scheme is
 
 Published files belong to the application and can be customized. Publishing again preserves existing files; review changes before using `--force` to replace them during upgrades. The package does not register a data page route; application controllers and middleware continue to own page access.
 
+## Localize the table
+
+Pass an optional `translations` prop to `Table` or `TablePage` from your React component. Import the `TableTranslations` type from the same published entry point. Supply any subset of messages. Each omitted entry uses the English default shown below.
+
+```tsx
+import { Table, type TablePayload, type TableTranslations } from '../../vendor/table-builder';
+
+const translations: TableTranslations = {
+    searchPlaceholder: 'Buscar registros…',
+    searchLabel: (caption) => `Buscar en ${caption}`,
+    resultCount: (count) => `${count.toLocaleString('es-ES')} ${count === 1 ? 'registro' : 'registros'}`,
+    nextPage: 'Página siguiente',
+};
+
+export default function UsersIndex({ table }: { table: TablePayload }) {
+    return <Table table={table} caption="Usuarios" translations={translations} />;
+}
+```
+
+Your application supplies the locale and any translation or pluralization functions. Formatters receive the caption as a string and counts, page numbers, and range bounds as numbers. They return text. `TablePage` uses its `title` as the caption unless you pass `caption` explicitly. Pass new translations when the application's locale changes. The mounted table keeps its search, sort, selection, and current page.
+
+| Key | Value or formatter argument | English default |
+| --- | --- | --- |
+| `searchPlaceholder` | String | Search records… |
+| `searchLabel` | `caption: string` | Search {caption} |
+| `resultCount` | `count: number` | {count} record / {count} records |
+| `resultRange` | `{ from, to, total }` as numbers | Showing {from}–{to} of {total} records |
+| `noRecords` | String | No records |
+| `emptyTitle` | String | No records found |
+| `rowsPerPage` | String | Rows per page |
+| `pagePosition` | `{ current, total }` as numbers | Page {current} of {total} |
+| `pagePositionWithoutTotal` | `current: number` | Page {current} |
+| `previousPage` | String | Previous page |
+| `nextPage` | String | Next page |
+| `paginationLabel` | `caption: string` | {caption} pagination |
+| `tableRegionLabel` | `caption: string` | {caption} table |
+
+`resultCount` also handles plain arrays and simple or cursor results without a total, including a count of zero. When the paginator supplies a total, use `resultRange` for populated pages and `noRecords` for empty pages. In `pagePosition`, `total` is the number of pages. Simple pagination uses `pagePositionWithoutTotal` when the last page is unknown. Cursor pagination uses link controls without a numeric position. `tableRegionLabel` names the scroll region. The HTML table itself takes its name from the caption.
+
+An empty-state title supplied in the PHP definition takes precedence over `emptyTitle`. Set the empty-state description on the PHP definition to translate that text. The React overrides cover the messages in the table above. Other built-in text includes selection counts and checkbox names, column/action/export menus, confirmation defaults, progress and notification messages, fallback empty-state guidance, and the `TablePage` eyebrow. Applications can localize labels and messages they supply in the table definition.
+
+See [Upgrade published React files](upgrading.md#upgrade-published-react-files) to bring the API into an application with existing published assets.
+
 ## Typed row data
 
 Use a row type when custom cells need application attributes. Include `TableRow` so the reserved selection/action fields remain available:

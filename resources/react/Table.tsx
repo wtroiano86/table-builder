@@ -89,6 +89,7 @@ export function Table<Row extends TableRow = TableRow>({
     table,
     propName = "table",
     caption = "Records",
+    translations = {},
     className = "",
     toolbar,
     renderCell,
@@ -98,6 +99,23 @@ export function Table<Row extends TableRow = TableRow>({
     onExportSuccess,
     onError,
 }: TableProps<Row>) {
+    const {
+        searchPlaceholder = "Search records…",
+        searchLabel = (caption) => `Search ${caption}`,
+        resultCount = (count) =>
+            `${count} ${count === 1 ? "record" : "records"}`,
+        resultRange = ({ from, to, total }) =>
+            `Showing ${from}–${to} of ${total} records`,
+        noRecords = "No records",
+        emptyTitle = "No records found",
+        rowsPerPage = "Rows per page",
+        pagePosition = ({ current, total }) => `Page ${current} of ${total}`,
+        pagePositionWithoutTotal = (current) => `Page ${current}`,
+        previousPage = "Previous page",
+        nextPage = "Next page",
+        paginationLabel = (caption) => `${caption} pagination`,
+        tableRegionLabel = (caption) => `${caption} table`,
+    } = translations;
     const id = useId();
     const rows = Array.isArray(table.results)
         ? table.results
@@ -533,12 +551,14 @@ export function Table<Row extends TableRow = TableRow>({
                 {table.hasSearch && (
                     <label className="tb-search" htmlFor={`${id}-search`}>
                         <Icon name="search" />
-                        <span className="tb-sr-only">Search {caption}</span>
+                        <span className="tb-sr-only">
+                            {searchLabel(caption)}
+                        </span>
                         <input
                             id={`${id}-search`}
                             type="search"
                             value={search}
-                            placeholder="Search records…"
+                            placeholder={searchPlaceholder}
                             onChange={(event) => setSearch(event.target.value)}
                         />
                     </label>
@@ -744,7 +764,7 @@ export function Table<Row extends TableRow = TableRow>({
             <div
                 className="tb-scroll-region"
                 role="region"
-                aria-label={`${caption} table`}
+                aria-label={tableRegionLabel(caption)}
                 tabIndex={0}
             >
                 <table className="tb-grid">
@@ -983,7 +1003,7 @@ export function Table<Row extends TableRow = TableRow>({
                                         <h2>
                                             {(table.emptyState &&
                                                 table.emptyState.title) ||
-                                                "No records found"}
+                                                emptyTitle}
                                         </h2>
                                         <p>
                                             {(table.emptyState &&
@@ -1008,15 +1028,19 @@ export function Table<Row extends TableRow = TableRow>({
                 <p aria-live="polite" className="tb-result-count">
                     {paginator?.total !== undefined
                         ? rows.length
-                            ? `Showing ${paginator.from ?? offset + 1}–${paginator.to ?? offset + rows.length} of ${paginator.total} records`
-                            : "No records"
-                        : `${rows.length} ${rows.length === 1 ? "record" : "records"}`}
+                            ? resultRange({
+                                  from: paginator.from ?? offset + 1,
+                                  to: paginator.to ?? offset + rows.length,
+                                  total: paginator.total,
+                              })
+                            : noRecords
+                        : resultCount(rows.length)}
                     {keys.length > 0 && ` · ${keys.length} selected`}
                 </p>
                 {table.pagination && (
                     <div className="tb-pagination-controls">
                         <label htmlFor={`${id}-per-page`}>
-                            Rows per page
+                            {rowsPerPage}
                             <select
                                 id={`${id}-per-page`}
                                 value={table.state.perPage}
@@ -1042,13 +1066,13 @@ export function Table<Row extends TableRow = TableRow>({
                             </select>
                         </label>
                         <nav
-                            aria-label={`${caption} pagination`}
+                            aria-label={paginationLabel(caption)}
                             className="tb-pagination"
                         >
                             <button
                                 type="button"
                                 className="tb-button tb-page-button"
-                                aria-label="Previous page"
+                                aria-label={previousPage}
                                 disabled={isBusy || !paginator?.prev_page_url}
                                 onClick={() => {
                                     if (paginator?.prev_page_url)
@@ -1059,17 +1083,20 @@ export function Table<Row extends TableRow = TableRow>({
                             </button>
                             {paginator?.last_page !== undefined ? (
                                 <span className="tb-page-position">
-                                    Page {currentPage} of {paginator.last_page}
+                                    {pagePosition({
+                                        current: currentPage,
+                                        total: paginator.last_page,
+                                    })}
                                 </span>
                             ) : table.paginationType === "simple" ? (
                                 <span className="tb-page-position">
-                                    Page {currentPage}
+                                    {pagePositionWithoutTotal(currentPage)}
                                 </span>
                             ) : null}
                             <button
                                 type="button"
                                 className="tb-button tb-page-button"
-                                aria-label="Next page"
+                                aria-label={nextPage}
                                 disabled={isBusy || !paginator?.next_page_url}
                                 onClick={() => {
                                     if (paginator?.next_page_url)
