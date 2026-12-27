@@ -59,3 +59,11 @@ Extra positional arguments now throw `ArgumentCountError`; removed named argumen
 Factories now use the column constructor's defaults directly. If a custom constructor sets search, sort, visibility or export defaults, those defaults are preserved until a fluent setter overrides them. Standard column defaults, including serial-number visibility controls and numeric alignment, stay the same.
 
 The protected `Column::fromOptions()` helper and its `ColumnOptions` PHPStan alias have been removed. Custom factories that used them should call `parent::make($name)` and apply fluent setters. Keep custom constructors compatible with the inherited `string $name` argument.
+
+## Upgrade published React files
+
+Installing a newer Composer version updates the sources at `vendor/wtroiano/table-builder/resources/react`. If you have an unmodified published copy, refresh it with `php artisan vendor:publish --tag=table-builder-react --force`.
+
+If you have local edits, save or commit them before upgrading. Compare the React sources from the previously installed version with the new files in `vendor/wtroiano/table-builder/resources/react`. Merge those upstream changes into `resources/js/vendor/table-builder`, keeping your application edits. Include the updated renderer, prop types and public exports together. Run your application's type check and build after the merge.
+
+Add [translation overrides](react.md#localize-the-table) in your application's React page or wrapper. An existing page can pass the new prop after its component sources are updated.

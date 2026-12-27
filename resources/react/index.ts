@@ -15,5 +15,6 @@ export type {
     TableProps,
     TableRow,
     TableState,
+    TableTranslations,
     TableUrl,
 } from "./types";

@@ -183,11 +183,33 @@ export interface CellContext<Row extends TableRow = TableRow> {
     index: number;
 }
 
+/** Overrides for the built-in search, results and pagination messages. */
+export interface TableTranslations {
+    searchPlaceholder?: string;
+    searchLabel?: (caption: string) => string;
+    resultCount?: (count: number) => string;
+    resultRange?: (range: {
+        from: number;
+        to: number;
+        total: number;
+    }) => string;
+    noRecords?: string;
+    emptyTitle?: string;
+    rowsPerPage?: string;
+    pagePosition?: (position: { current: number; total: number }) => string;
+    pagePositionWithoutTotal?: (current: number) => string;
+    previousPage?: string;
+    nextPage?: string;
+    paginationLabel?: (caption: string) => string;
+    tableRegionLabel?: (caption: string) => string;
+}
+
 export interface TableProps<Row extends TableRow = TableRow> {
     table: TablePayload<Row>;
     /** Inertia prop name for partial reloads, including dotted nested props. */
     propName?: string;
     caption?: string;
+    translations?: TableTranslations;
     className?: string;
     toolbar?: ReactNode;
     renderCell?: (context: CellContext<Row>) => ReactNode;
